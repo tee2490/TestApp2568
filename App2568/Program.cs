@@ -52,7 +52,9 @@ while (true)
 
         case "6":
             // รายงานสินค้าคงคลัง
+            ps.Report();
             break;
+
 
         case "7":
             // สรุปข้อมูล

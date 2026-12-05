@@ -320,5 +320,119 @@ namespace App2568.Services
             Console.WriteLine($"Discount : {customer.Discount:F2}");
             Console.WriteLine($"Payment  : {customer.NetTotal:F2}");
         }
+
+        public void Report()
+        {
+            InventoryReport();
+            CountProducer();
+            ProductByProducer();
+            TopStock();
+        }
+
+        public void InventoryReport()
+        {
+            var groups = Products
+                .GroupBy(p => p.Province)
+                .OrderBy(g => g.Key);
+
+            Console.WriteLine(new string('-', 65));
+
+            Console.WriteLine(
+                $"{"Province",-16}" +
+                $"{"Producer",-12}" +
+                $"{"ID",-8}" +
+                $"{"Name",-18}" +
+                $"{"Price",10}"
+            );
+
+            Console.WriteLine(new string('-', 65));
+
+            foreach (var province in groups)
+            {
+                var provinceName = province.Key.ToString();
+
+                var producers = province
+                    .GroupBy(p => p.Producer)
+                    .OrderBy(g => g.Key);
+
+                foreach (var producer in producers)
+                {
+                    var producerName = producer.Key;
+
+                    foreach (var p in producer)
+                    {
+                        Console.WriteLine(
+                            $"{provinceName,-16}" +
+                            $"{producerName,-12}" +
+                            $"{p.Id,-8}" +
+                            $"{p.Name,-18}" +
+                            $"{p.Price,10:F2}"
+                        );
+
+                        provinceName = "";
+                        producerName = "";
+                    }
+                }
+            }
+
+            Console.WriteLine(new string('-', 65));
+        }
+        public void CountProducer()
+        {
+            var count = Products
+                .Select(p => p.Producer)
+                .Distinct()
+                .Count();
+
+            Console.WriteLine($"Total Producers: {count}");
+        }
+        public void ProductByProducer()
+        {
+            var groups = Products
+                .GroupBy(p => p.Producer)
+                .Select(g => new
+                {
+                    Producer = g.Key,
+                    Count = g.Count()
+                })
+                .OrderBy(g => g.Producer);
+
+            Console.WriteLine("\n===== PRODUCTS BY PRODUCER =====");
+
+            Console.WriteLine($"{"Producer",-15}{"Count",10}");
+            Console.WriteLine(new string('-', 25));
+
+            foreach (var g in groups)
+            {
+                Console.WriteLine($"{g.Producer,-15}{g.Count,10}");
+            }
+        }
+        public void TopStock()
+        {
+            var groups = Products
+                .GroupBy(p => p.Producer)
+                .Select(g => new
+                {
+                    Producer = g.Key,
+                    Stock = g.Sum(p => p.Stock)
+                })
+                .GroupBy(g => g.Stock)
+                .OrderByDescending(g => g.Key)
+                .Take(3);
+
+            Console.WriteLine("\n===== TOP 3 STOCK =====");
+
+            Console.WriteLine($"{"Stock",-10}{"Producer"}");
+            Console.WriteLine(new string('-', 40));
+
+            foreach (var g in groups)
+            {
+                var producers = string.Join(", ",
+                    g.Select(p => p.Producer));
+
+                Console.WriteLine($"{g.Key,-10}{producers}");
+            }
+        }
+
     }
 }
