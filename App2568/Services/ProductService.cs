@@ -72,7 +72,7 @@ namespace App2568.Services
                     Category = categories[Rnd.Next(categories.Length)],
                     Province = province,
                     Producer = $"{(province.ToString().ToUpper()[0])}{Rnd.Next(100000):D5}",
-                    Cost = Rnd.Next(10,100) + Rnd.NextDouble(),
+                    Cost = Rnd.Next(10, 100) + Rnd.NextDouble(),
                     Stock = Rnd.Next(10, 100)
                 });
             }
@@ -247,8 +247,8 @@ namespace App2568.Services
 
                 foreach (var p in products)
                 {
-                    var quantity = Rnd.Next(1, p.Stock+1);
-                    
+                    var quantity = Rnd.Next(1, p.Stock + 1);
+
 
                     customer.Items.Add(new CartItem
                     {
@@ -276,7 +276,7 @@ namespace App2568.Services
 
         public void DisplayCart(Customer customer)
         {
-           // Console.Clear();
+            // Console.Clear();
 
             Console.WriteLine($"Customer: {customer.Id}");
             Console.WriteLine($"Payment: {customer.Payment}");
@@ -432,6 +432,101 @@ namespace App2568.Services
 
                 Console.WriteLine($"{g.Key,-10}{producers}");
             }
+        }
+
+        public void SummaryReport()
+        {
+            CategorySummary();
+            SalesSummary();
+        }
+
+        public void CategorySummary()
+        {
+            var ranges = new[]
+            {
+                new { Min = 10.00, Max = 30.99 },
+                new { Min = 31.00, Max = 60.99 },
+                new { Min = 61.00, Max = 99.99 }
+            };
+
+            var groups = Products
+                .GroupBy(p => p.Category)
+                .OrderBy(g => g.Key);
+
+            Console.WriteLine("===== CATEGORY SUMMARY =====");
+
+            Console.WriteLine(new string('-', 80));
+
+            Console.WriteLine(
+                $"{"Category",-15}" +
+                $"{"Price Range",-20}" +
+                $"{"Product IDs",-35}" +
+                $"{"Count",10}"
+            );
+
+            Console.WriteLine(new string('-', 80));
+
+            foreach (var group in groups)
+            {
+                var category = group.Key.ToString();
+
+                foreach (var range in ranges)
+                {
+                    var products = group
+                        .Where(p => p.Cost >= range.Min &&
+                                    p.Cost <= range.Max)
+                        .ToList();
+
+                    var ids = string.Join(", ",
+                        products.Select(p => p.Id));
+
+                    var priceRange = $"{range.Min:F2}-{range.Max:F2}";
+
+                    Console.WriteLine(
+                        $"{category,-15}" +
+                        $"{priceRange,-20}" +
+                        $"{ids,-35}" +
+                        $"{products.Count,10}"
+                    );
+
+                    category = "";
+                }
+
+                Console.WriteLine($"Total: {group.Count()} items");
+                Console.WriteLine(new string('-', 80));
+            }
+
+            Console.WriteLine($"Total Products: {Products.Count}");
+        }
+
+        public void SalesSummary()
+        {
+            var items = Customers
+                .SelectMany(c => c.Items)
+                .ToList();
+
+            var groups = Enum.GetValues<Day>()
+                .Select(day => new
+                {
+                    Day = day,
+                    Quantity = items
+                        .Where(p => p.Day == day)
+                        .Sum(p => p.Quantity)
+                })
+                .OrderByDescending(g => g.Quantity);
+
+            Console.WriteLine("\n===== SALES SUMMARY =====");
+
+            Console.WriteLine($"{"Day",-10}{"Quantity",10}");
+            Console.WriteLine(new string('-', 20));
+
+            foreach (var g in groups)
+            {
+                Console.WriteLine($"{g.Day,-10}{g.Quantity,10}");
+            }
+
+            Console.WriteLine(new string('-', 20));
+            Console.WriteLine($"Total: {items.Sum(p => p.Quantity)}");
         }
 
     }

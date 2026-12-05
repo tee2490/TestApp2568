@@ -13,6 +13,7 @@ namespace App2568.Services
         public void Delete();
         public void ShoppingCart();
         void Report();
+        void SummaryReport();
 
     }
 }

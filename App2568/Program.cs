@@ -58,6 +58,7 @@ while (true)
 
         case "7":
             // สรุปข้อมูล
+            ps.SummaryReport();
             break;
 
         case "8":
